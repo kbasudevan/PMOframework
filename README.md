@@ -218,6 +218,7 @@ Set these as App Service application settings (or in `.env` locally):
 | Setting | Purpose | Default |
 |---|---|---|
 | `ADMIN_EMAIL` | Account created/kept as admin on start-up | `basudevan@yahoo.com` |
+| `ADMIN_PASSWORD` | Initial password for that admin; the account is not created if unset | — |
 | `PRIVILEGED_MAPPER_EMAIL` | The only account allowed to map processes to projects | same as `ADMIN_EMAIL` |
 | `ALLOWED_EMAIL_DOMAINS` | Comma-separated domains allowed to register, e.g. `example.com,example.org` | unset = any domain |
 | `MAIL_DEFAULT_SENDER` | From-address for verification emails | `noreply@example.com` |

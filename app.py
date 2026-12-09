@@ -1376,11 +1376,14 @@ def init_db():
         # Ensure the designated admin account exists and has admin role
         _admin_email = ADMIN_EMAIL
         _admin = User.query.filter_by(email=_admin_email).first()
-        if not _admin:
+        _admin_password = os.environ.get('ADMIN_PASSWORD')
+        if not _admin and not _admin_password:
+            print('[init] ADMIN_PASSWORD not set — admin account not created.')
+        elif not _admin:
             db.session.add(User(
-                username='krishna.basudevan',
+                username=_admin_email.split('@')[0],
                 email=_admin_email,
-                password_hash=generate_password_hash('Admin@2026!'),
+                password_hash=generate_password_hash(_admin_password),
                 role='admin',
                 department='IT',
                 is_active=True,
