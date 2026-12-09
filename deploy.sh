@@ -4,7 +4,7 @@
 # Usage:  ./deploy.sh  ec2-user@<EC2-PUBLIC-IP>  [/path/to/key.pem]
 #
 # Example:
-#   ./deploy.sh ec2-user@54.123.45.67 ~/.ssh/lightstorm-key.pem
+#   ./deploy.sh ec2-user@54.123.45.67 ~/.ssh/my-key.pem
 # ─────────────────────────────────────────────────────────────────
 set -e
 

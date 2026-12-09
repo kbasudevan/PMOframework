@@ -1,5 +1,5 @@
 # ============================================================
-# Lightstorm IT Projects — Dockerfile
+# PMO Framework — Dockerfile
 # Production image: Python 3.11-slim + Gunicorn
 # ============================================================
 

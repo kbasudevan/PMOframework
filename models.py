@@ -121,7 +121,7 @@ class ETOMProcess(db.Model):
     area        = db.Column(db.String(50), nullable=False)
     color       = db.Column(db.String(20), nullable=False, default='#6B7280')
     parent_code             = db.Column(db.String(20),  nullable=True, index=True)
-    lightstorm_process_link = db.Column(db.String(500), nullable=True)
+    process_link            = db.Column(db.String(500), nullable=True)
     version                 = db.Column(db.String(50),  nullable=True)
     comment                 = db.Column(db.Text,        nullable=True)
 

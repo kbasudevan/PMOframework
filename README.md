@@ -1,6 +1,6 @@
 # ITPMO — IT Project Management Office
 
-**Live App:** https://lightstorm-itpmo.azurewebsites.net
+**Live App:** https://<your-app>.azurewebsites.net
 
 A web application for the Enterprise Architecture & Product Engineering team to track, manage, and report on all IT projects across strategic business domains.
 
@@ -16,7 +16,7 @@ Every time you want to make a change to the website — whether it's a bug fix, 
                        │                      │         │              │              │                    │
   STEP 1               │  main branch         │         │  main branch │              │   Live Website     │
   ─────────────────►   │  ┌───────────────┐   │  ──►    │  ┌─────────┐ │              │                    │
-  Create a new         │  │ my-new-branch │   │         │  │  main   │ │              │  lightstorm-itpmo  │
+  Create a new         │  │ my-new-branch │   │         │  │  main   │ │              │  pmoframework      │
   branch from main     │  └───────────────┘   │         │  └─────────┘ │              │  .azurewebsites    │
                        │         │            │         │              │              │  .net              │
   STEP 2               │         ▼            │         │              │              │                    │
@@ -100,7 +100,7 @@ git push origin my-feature
 ```
 
 Your branch is now visible on GitHub at:
-`https://github.com/kbasudevan/lightstorm-itpmo`
+`https://github.com/kbasudevan/PMOframework`
 
 ---
 
@@ -108,7 +108,7 @@ Your branch is now visible on GitHub at:
 
 A **Pull Request** is a formal request to merge your changes into the main codebase. It lets teammates review your code before it goes live.
 
-1. Go to https://github.com/kbasudevan/lightstorm-itpmo
+1. Go to https://github.com/kbasudevan/PMOframework
 2. You will see a yellow banner: **"Compare & pull request"** — click it
 3. Write a short title and description of what you changed
 4. Click **"Create pull request"**
@@ -144,7 +144,7 @@ Here is what happens behind the scenes:
 **Total time from merge to live: approximately 2 minutes.**
 
 You can watch the pipeline run at:
-`https://github.com/kbasudevan/lightstorm-itpmo/actions`
+`https://github.com/kbasudevan/PMOframework/actions`
 
 If the pipeline shows a green ✅, the deployment succeeded.
 If it shows a red ❌, something went wrong — click on the run to see the error logs.
@@ -200,9 +200,9 @@ git push origin your-branch-name
 
 | Item | Value |
 |------|-------|
-| Live URL | https://lightstorm-itpmo.azurewebsites.net |
-| GitHub Repo | https://github.com/kbasudevan/lightstorm-itpmo |
-| Pipeline Status | https://github.com/kbasudevan/lightstorm-itpmo/actions |
+| Live URL | https://<your-app>.azurewebsites.net |
+| GitHub Repo | https://github.com/kbasudevan/PMOframework |
+| Pipeline Status | https://github.com/kbasudevan/PMOframework/actions |
 | Hosting Platform | Microsoft Azure App Service (Southeast Asia) |
 | Database | Azure PostgreSQL Flexible Server |
 | Runtime | Python 3.11 + Flask + Gunicorn |
@@ -211,6 +211,15 @@ git push origin your-branch-name
 
 ## Admin Access
 
-The default admin account is `krishna.basudevan@lightstorm.net`. Change the password after first login.
+The admin account is the email in the `ADMIN_EMAIL` setting (default `basudevan@yahoo.com`). Change the password after first login.
 
-Only users with a `@lightstorm.net`, `@lightstorm.in`, or `@lightstorm.sg` email address can register.
+Set these as App Service application settings (or in `.env` locally):
+
+| Setting | Purpose | Default |
+|---|---|---|
+| `ADMIN_EMAIL` | Account created/kept as admin on start-up | `basudevan@yahoo.com` |
+| `PRIVILEGED_MAPPER_EMAIL` | The only account allowed to map processes to projects | same as `ADMIN_EMAIL` |
+| `ALLOWED_EMAIL_DOMAINS` | Comma-separated domains allowed to register, e.g. `example.com,example.org` | unset = any domain |
+| `MAIL_DEFAULT_SENDER` | From-address for verification emails | `noreply@example.com` |
+
+The deploy workflow reads the target from the repository variables `AZURE_WEBAPP_NAME` and `AZURE_RESOURCE_GROUP`; it skips the deploy until they are set.

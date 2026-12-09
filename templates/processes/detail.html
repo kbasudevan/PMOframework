@@ -171,7 +171,7 @@
     <!-- Sidebar -->
     <div class="col-lg-4">
 
-      <!-- Process Info + Lightstorm fields -->
+      <!-- Process Info + organisation fields -->
       <div class="ls-card mb-4">
         <div class="ls-card-header">
           <h5><i class="bi bi-info-circle me-2 text-primary"></i>Process Info</h5>
@@ -212,19 +212,19 @@
             </tr>
           </table>
 
-          <!-- Lightstorm-specific fields -->
+          <!-- Organisation-specific fields -->
           <hr class="my-3">
-          <p class="section-header mb-3">Lightstorm Details</p>
+          <p class="section-header mb-3">Organisation Details</p>
 
           <div class="mb-3">
             <div class="text-muted small mb-1">
               <i class="bi bi-link-45deg me-1"></i>Process Link
             </div>
-            {% if proc.lightstorm_process_link %}
-            <a href="{{ proc.lightstorm_process_link }}" target="_blank" rel="noopener"
+            {% if proc.process_link %}
+            <a href="{{ proc.process_link }}" target="_blank" rel="noopener"
                class="small text-break d-flex align-items-center gap-1">
               <i class="bi bi-box-arrow-up-right"></i>
-              {{ proc.lightstorm_process_link|truncate(50) }}
+              {{ proc.process_link|truncate(50) }}
             </a>
             {% else %}
             <span class="text-muted small fst-italic">Not set</span>
@@ -302,11 +302,11 @@
         <div class="modal-body">
           <div class="mb-4">
             <label class="form-label fw-semibold">
-              <i class="bi bi-link-45deg me-1"></i>Lightstorm Process Link
+              <i class="bi bi-link-45deg me-1"></i>Internal Process Link
             </label>
-            <input type="url" name="lightstorm_process_link" class="form-control"
-                   placeholder="https://confluence.lightstorm.net/…"
-                   value="{{ proc.lightstorm_process_link or '' }}">
+            <input type="url" name="process_link" class="form-control"
+                   placeholder="https://confluence.example.com/…"
+                   value="{{ proc.process_link or '' }}">
             <div class="form-text">URL to the internal process documentation, Confluence page, or SharePoint.</div>
           </div>
           <div class="mb-4">
@@ -324,7 +324,7 @@
               <i class="bi bi-chat-left-text me-1"></i>Comment
             </label>
             <textarea name="comment" class="form-control" rows="4"
-                      placeholder="Notes on how this process is applied at Lightstorm, exceptions, gaps…">{{ proc.comment or '' }}</textarea>
+                      placeholder="Notes on how this process is applied in your organisation, exceptions, gaps…">{{ proc.comment or '' }}</textarea>
           </div>
         </div>
         <div class="modal-footer">

@@ -16,7 +16,7 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = (
         os.environ.get('DATABASE_URL')
-        or 'sqlite:///lightstorm_it.db'
+        or 'sqlite:///pmo.db'
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
@@ -26,7 +26,7 @@ class Config:
     MAIL_USE_TLS  = os.environ.get('MAIL_USE_TLS',  'true').lower() == 'true'
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
-    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER', 'noreply@lightstorm.net')
+    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER', 'noreply@example.com')
     # Base URL used in verification links (override in production)
     APP_BASE_URL  = os.environ.get('APP_BASE_URL',  'http://127.0.0.1:5000')
 

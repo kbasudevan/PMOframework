@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}ITPMO — Lightstorm{% endblock %}</title>
+  <title>{% block title %}ITPMO — PMO Framework{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -16,12 +16,10 @@
 <nav class="navbar navbar-expand-lg">
   <div class="container-fluid px-4">
 
-    <!-- Brand: Lightstorm logo + ITPMO label -->
+    <!-- Brand: icon + name + ITPMO label -->
     <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
-      <img src="{{ url_for('static', filename='img/lightstorm-logo-white.webp') }}"
-           alt="Lightstorm"
-           height="28"
-           style="mix-blend-mode:screen;object-fit:contain">
+      <i class="bi bi-diagram-3-fill text-white" style="font-size:1.4rem" aria-hidden="true"></i>
+      <span class="text-white fw-semibold">PMO Framework</span>
       <span class="brand-divider d-none d-md-inline"></span>
       <span class="itpmo-label d-none d-md-inline">ITPMO</span>
     </a>
@@ -183,8 +181,7 @@
   <div class="container-fluid px-4">
     <div class="row align-items-center g-2">
       <div class="col-md-6 d-flex align-items-center gap-3">
-        <img src="{{ url_for('static', filename='img/lightstorm-logo.webp') }}"
-             alt="Lightstorm" height="22" style="object-fit:contain;opacity:.7">
+        <span class="fw-semibold text-muted small"><i class="bi bi-diagram-3-fill me-1" aria-hidden="true"></i>PMO Framework</span>
         <span class="text-muted small">Enterprise Architecture &amp; Product Engineering</span>
       </div>
       <div class="col-md-6 text-md-end">

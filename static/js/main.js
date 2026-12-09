@@ -1,4 +1,4 @@
-/* Lightstorm IT Projects — main.js */
+/* PMO Framework — main.js */
 
 // Auto-dismiss success alerts after 4s
 document.addEventListener('DOMContentLoaded', function () {

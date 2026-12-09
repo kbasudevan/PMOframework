@@ -1,4 +1,4 @@
-name: CI / CD — Lightstorm ITPMO
+name: CI / CD — PMO Framework
 
 on:
   push:
@@ -8,8 +8,9 @@ on:
   workflow_dispatch:
 
 env:
-  AZURE_WEBAPP_NAME: lightstorm-itpmo
-  AZURE_RESOURCE_GROUP: lightstorm-rg
+  # Set these as repository variables (Settings → Secrets and variables → Actions → Variables).
+  AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
   PYTHON_VERSION: "3.11"
 
 jobs:
@@ -49,7 +50,8 @@ jobs:
     name: Deploy to Azure
     runs-on: ubuntu-latest
     needs: ci
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Skips until the AZURE_WEBAPP_NAME repository variable is set.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AZURE_WEBAPP_NAME != ''
 
     steps:
       - name: Checkout code

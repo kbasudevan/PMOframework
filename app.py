@@ -73,7 +73,13 @@ PROJECT_NATURES = [
     'Operations',
 ]
 
-PRIVILEGED_MAPPER_EMAIL = 'krishna.basudevan@lightstorm.net'
+# Organisation-specific settings come from the environment, so the code names no organisation.
+ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'basudevan@yahoo.com').strip().lower()
+PRIVILEGED_MAPPER_EMAIL = os.environ.get('PRIVILEGED_MAPPER_EMAIL', ADMIN_EMAIL).strip().lower()
+# Comma-separated email domains allowed to register, e.g. "example.com,example.org".
+# Leave unset to accept any domain (accounts still need email verification).
+ALLOWED_EMAIL_DOMAINS = {d.strip().lower().lstrip('@')
+                         for d in os.environ.get('ALLOWED_EMAIL_DOMAINS', '').split(',') if d.strip()}
 
 # Business domain → relevant eTOM L2 codes
 DOMAIN_ETOM_MAP = {
@@ -463,16 +469,14 @@ def register():
         confirm = request.form.get('confirm_password', '')
         department = request.form.get('department', '').strip()
 
-        ALLOWED_DOMAINS = {'lightstorm.in', 'lightstorm.net', 'lightstorm.sg'}
-
         errors = []
         if not all([username, email, password]):
             errors.append('All required fields must be filled.')
         else:
             email_domain = email.split('@')[-1] if '@' in email else ''
-            if email_domain not in ALLOWED_DOMAINS:
-                errors.append('Registration is restricted to Lightstorm email addresses '
-                               '(@lightstorm.in, @lightstorm.net, @lightstorm.sg).')
+            if ALLOWED_EMAIL_DOMAINS and email_domain.lower() not in ALLOWED_EMAIL_DOMAINS:
+                errors.append('Registration is restricted to email addresses at '
+                              + ', '.join('@' + d for d in sorted(ALLOWED_EMAIL_DOMAINS)) + '.')
         if password != confirm:
             errors.append('Passwords do not match.')
         if len(password) < 8:
@@ -967,7 +971,7 @@ def processes():
 @login_required
 def process_edit(code):
     proc = ETOMProcess.query.filter_by(code=code).first_or_404()
-    proc.lightstorm_process_link = request.form.get('lightstorm_process_link', '').strip() or None
+    proc.process_link = request.form.get('process_link', '').strip() or None
     proc.version = request.form.get('version', '').strip() or None
     proc.comment = request.form.get('comment', '').strip() or None
     db.session.commit()
@@ -1188,7 +1192,7 @@ def admin_export_projects():
         ])
 
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    filename = f'lightstorm_projects_{timestamp}.csv'
+    filename = f'projects_{timestamp}.csv'
 
     return Response(
         output.getvalue(),
@@ -1232,7 +1236,7 @@ def admin_export_compliance():
         ])
 
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    filename = f'lightstorm_compliance_{timestamp}.csv'
+    filename = f'compliance_{timestamp}.csv'
     return Response(
         output.getvalue(),
         mimetype='text/csv',
@@ -1276,8 +1280,16 @@ def init_db():
         if _inspector.has_table('etom_processes'):
             _cols = [c['name'] for c in _inspector.get_columns('etom_processes')]
             with db.engine.connect() as _conn:
+                # One-time rename: older databases stored the link in an
+                # organisation-prefixed column ("<org>_process_link").
+                if 'process_link' not in _cols:
+                    _old = next((c for c in _cols if c.endswith('_process_link')), None)
+                    if _old:
+                        _conn.execute(_sa.text(
+                            f'ALTER TABLE etom_processes RENAME COLUMN {_old} TO process_link'))
+                        _cols = [c if c != _old else 'process_link' for c in _cols]
                 for _col, _ddl in [
-                    ('lightstorm_process_link', 'VARCHAR(500)'),
+                    ('process_link', 'VARCHAR(500)'),
                     ('version',                'VARCHAR(50)'),
                     ('comment',                'TEXT'),
                 ]:
@@ -1362,7 +1374,7 @@ def init_db():
             print(f'[init] {len(ETOM_PROCESSES)} eTOM processes seeded.')
 
         # Ensure the designated admin account exists and has admin role
-        _admin_email = 'krishna.basudevan@lightstorm.net'
+        _admin_email = ADMIN_EMAIL
         _admin = User.query.filter_by(email=_admin_email).first()
         if not _admin:
             db.session.add(User(
