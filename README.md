@@ -211,15 +211,15 @@ git push origin your-branch-name
 
 ## Admin Access
 
-The admin account is the email in the `ADMIN_EMAIL` setting (default `basudevan@yahoo.com`). Change the password after first login.
+Admin accounts are the emails in the `ADMIN_EMAILS` setting. Change the password after first login.
 
 Set these as App Service application settings (or in `.env` locally):
 
 | Setting | Purpose | Default |
 |---|---|---|
-| `ADMIN_EMAIL` | Account created/kept as admin on start-up | `basudevan@yahoo.com` |
-| `ADMIN_PASSWORD` | Initial password for that admin; the account is not created if unset | — |
-| `PRIVILEGED_MAPPER_EMAIL` | The only account allowed to map processes to projects | same as `ADMIN_EMAIL` |
+| `ADMIN_EMAILS` | Comma-separated accounts created/kept as admin on start-up | none |
+| `ADMIN_PASSWORD` | Initial password for new admin accounts; not created if unset | — |
+| `PRIVILEGED_MAPPER_EMAILS` | Comma-separated accounts allowed to map processes to projects | same as `ADMIN_EMAILS` |
 | `ALLOWED_EMAIL_DOMAINS` | Comma-separated domains allowed to register, e.g. `example.com,example.org` | unset = any domain |
 | `MAIL_DEFAULT_SENDER` | From-address for verification emails | `noreply@example.com` |
 

@@ -74,8 +74,12 @@ PROJECT_NATURES = [
 ]
 
 # Organisation-specific settings come from the environment, so the code names no organisation.
-ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'basudevan@yahoo.com').strip().lower()
-PRIVILEGED_MAPPER_EMAIL = os.environ.get('PRIVILEGED_MAPPER_EMAIL', ADMIN_EMAIL).strip().lower()
+def _email_list(name):
+    return [e.strip().lower() for e in os.environ.get(name, '').split(',') if e.strip()]
+
+# Comma-separated lists, e.g. ADMIN_EMAILS="a@example.com,b@example.com".
+ADMIN_EMAILS = _email_list('ADMIN_EMAILS') or _email_list('ADMIN_EMAIL')
+PRIVILEGED_MAPPER_EMAILS = _email_list('PRIVILEGED_MAPPER_EMAILS') or ADMIN_EMAILS
 # Comma-separated email domains allowed to register, e.g. "example.com,example.org".
 # Leave unset to accept any domain (accounts still need email verification).
 ALLOWED_EMAIL_DOMAINS = {d.strip().lower().lstrip('@')
@@ -211,7 +215,7 @@ def inject_globals():
         'PROJECT_NATURES': PROJECT_NATURES,
         'current_year': datetime.now().year,
         'g_domains': g_domains,
-        'PRIVILEGED_MAPPER_EMAIL': PRIVILEGED_MAPPER_EMAIL,
+        'PRIVILEGED_MAPPER_EMAILS': PRIVILEGED_MAPPER_EMAILS,
     }
 
 
@@ -317,7 +321,8 @@ def auto_map_etom(project):
         return 0
 
     already_mapped = {pp.process_id for pp in project.process_mappings}
-    system_user = User.query.filter_by(email=PRIVILEGED_MAPPER_EMAIL).first()
+    system_user = (User.query.filter(User.email.in_(PRIVILEGED_MAPPER_EMAILS)).first()
+                   if PRIVILEGED_MAPPER_EMAILS else None)
     mapper_id = system_user.id if system_user else project.created_by
 
     added = 0
@@ -851,7 +856,7 @@ def project_delete(id):
 @login_required
 def project_process_map(id):
     project = Project.query.get_or_404(id)
-    if current_user.email != PRIVILEGED_MAPPER_EMAIL:
+    if current_user.email.lower() not in PRIVILEGED_MAPPER_EMAILS:
         abort(403)
     process_id = request.form.get('process_id', type=int)
     compliance_status = request.form.get('compliance_status', 'mapped')
@@ -889,7 +894,7 @@ def project_process_map(id):
 @login_required
 def project_process_remove(id, pp_id):
     pp = ProjectProcess.query.filter_by(id=pp_id, project_id=id).first_or_404()
-    if current_user.email != PRIVILEGED_MAPPER_EMAIL:
+    if current_user.email.lower() not in PRIVILEGED_MAPPER_EMAILS:
         abort(403)
     proc_name = pp.process.name
     db.session.delete(pp)
@@ -902,7 +907,7 @@ def project_process_remove(id, pp_id):
 @login_required
 def project_process_status(id, pp_id):
     pp = ProjectProcess.query.filter_by(id=pp_id, project_id=id).first_or_404()
-    if current_user.email != PRIVILEGED_MAPPER_EMAIL:
+    if current_user.email.lower() not in PRIVILEGED_MAPPER_EMAILS:
         abort(403)
     new_status = request.form.get('compliance_status', 'mapped')
     if new_status not in [s[0] for s in COMPLIANCE_STATUSES]:
@@ -1373,29 +1378,29 @@ def init_db():
             db.session.commit()
             print(f'[init] {len(ETOM_PROCESSES)} eTOM processes seeded.')
 
-        # Ensure the designated admin account exists and has admin role
-        _admin_email = ADMIN_EMAIL
-        _admin = User.query.filter_by(email=_admin_email).first()
+        # Ensure each designated admin account exists and has the admin role
         _admin_password = os.environ.get('ADMIN_PASSWORD')
-        if not _admin and not _admin_password:
-            print('[init] ADMIN_PASSWORD not set — admin account not created.')
-        elif not _admin:
-            db.session.add(User(
-                username=_admin_email.split('@')[0],
-                email=_admin_email,
-                password_hash=generate_password_hash(_admin_password),
-                role='admin',
-                department='IT',
-                is_active=True,
-                email_verified=True,
-            ))
-            db.session.commit()
-            print(f'[init] Admin user {_admin_email} created.')
-        elif _admin.role != 'admin':
-            _admin.role = 'admin'
-            _admin.email_verified = True
-            db.session.commit()
-            print(f'[init] Admin role restored for {_admin_email}.')
+        for _admin_email in ADMIN_EMAILS:
+            _admin = User.query.filter_by(email=_admin_email).first()
+            if not _admin and not _admin_password:
+                print(f'[init] ADMIN_PASSWORD not set — admin {_admin_email} not created.')
+            elif not _admin:
+                db.session.add(User(
+                    username=_admin_email.split('@')[0],
+                    email=_admin_email,
+                    password_hash=generate_password_hash(_admin_password),
+                    role='admin',
+                    department='IT',
+                    is_active=True,
+                    email_verified=True,
+                ))
+                db.session.commit()
+                print(f'[init] Admin user {_admin_email} created.')
+            elif _admin.role != 'admin':
+                _admin.role = 'admin'
+                _admin.email_verified = True
+                db.session.commit()
+                print(f'[init] Admin role restored for {_admin_email}.')
 
 
 if __name__ == '__main__':

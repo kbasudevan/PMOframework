@@ -62,7 +62,7 @@
             <i class="bi bi-grid me-1"></i>Overview
           </button>
         </li>
-        {% if current_user.email == PRIVILEGED_MAPPER_EMAIL %}
+        {% if current_user.email|lower in PRIVILEGED_MAPPER_EMAILS %}
         <li class="nav-item" role="presentation">
           <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAudit" type="button">
             <i class="bi bi-clock-history me-1"></i>Audit Trail
@@ -157,7 +157,7 @@
                 <i class="bi bi-magic me-1"></i>Auto-map eTOM
               </button>
             </form>
-            {% if current_user.email == PRIVILEGED_MAPPER_EMAIL %}
+            {% if current_user.email|lower in PRIVILEGED_MAPPER_EMAILS %}
             <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#processMapModal">
               <i class="bi bi-plus-lg me-1"></i>Map Process
             </button>
@@ -205,7 +205,7 @@
                       <i class="bi bi-magic me-1"></i>Auto
                     </span>
                     {% endif %}
-                    {% if current_user.email == PRIVILEGED_MAPPER_EMAIL %}
+                    {% if current_user.email|lower in PRIVILEGED_MAPPER_EMAILS %}
                     <button class="btn btn-xs btn-outline-secondary btn-sm py-0 px-2"
                             data-bs-toggle="modal"
                             data-bs-target="#updateStatusModal{{ pp.id }}"
@@ -292,7 +292,7 @@
 
       </div>{# /tabOverview #}
 
-      {% if current_user.email == PRIVILEGED_MAPPER_EMAIL %}
+      {% if current_user.email|lower in PRIVILEGED_MAPPER_EMAILS %}
       <div class="tab-pane fade" id="tabAudit" role="tabpanel">
         <div class="ls-card">
           <div class="ls-card-header">
@@ -574,7 +574,7 @@
 </div>
 
 <!-- ====== Per-mapping Update Status Modals ====== -->
-{% if current_user.email == PRIVILEGED_MAPPER_EMAIL %}
+{% if current_user.email|lower in PRIVILEGED_MAPPER_EMAILS %}
 {% for pp in project.process_mappings %}
 <div class="modal fade" id="updateStatusModal{{ pp.id }}" tabindex="-1">
   <div class="modal-dialog">
